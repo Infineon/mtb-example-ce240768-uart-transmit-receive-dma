@@ -99,19 +99,19 @@ int main(void)
 
     cy_stc_sysint_t KIT_UART_INT_cfg =
     {
-        .intrSrc = ( (NvicMux3_IRQn << 16) | KIT_UART_IRQ ),
+        .intrSrc = (cy_sysint_int_src_t)( (NvicMux3_IRQn << CY_SYSINT_INTRSRC_MUXIRQ_SHIFT) | (IRQn_Type)KIT_UART_IRQ ),
         .intrPriority = 7u,
     };
 
     cy_stc_sysint_t RX_DMA_INT_cfg =
     {
-        .intrSrc      = ( (NvicMux3_IRQn << 16) | (IRQn_Type)RxDma_IRQ ),
+        .intrSrc      = (cy_sysint_int_src_t)( (NvicMux3_IRQn << CY_SYSINT_INTRSRC_MUXIRQ_SHIFT) | (IRQn_Type)RxDma_IRQ ),
         .intrPriority = 6u,
     };
 
     cy_stc_sysint_t TX_DMA_INT_cfg =
     {
-        .intrSrc      = ( (NvicMux2_IRQn << 16) | (IRQn_Type)TxDma_IRQ ),
+        .intrSrc      = (cy_sysint_int_src_t)( (NvicMux2_IRQn << CY_SYSINT_INTRSRC_MUXIRQ_SHIFT) | (IRQn_Type)TxDma_IRQ ),
         .intrPriority = 6u,
     };
 
@@ -122,7 +122,7 @@ int main(void)
     /* Initialize and enable interrupt from UART. The UART interrupt sources
     *  are enabled in the Component GUI */
     Cy_SysInt_Init(&KIT_UART_INT_cfg, &Isr_UART);
-    NVIC_EnableIRQ((IRQn_Type) NvicMux3_IRQn);
+    NVIC_EnableIRQ((IRQn_Type)NvicMux3_IRQn);
 
     /* Start UART operation */
     init_status = Cy_SCB_UART_Init(KIT_UART_HW, &KIT_UART_config, &KIT_UART_context);
@@ -148,8 +148,8 @@ int main(void)
     rx_dma_done = 0;
 
     /* Disable D cache because DMA also reads descriptor in the SRAM */
-#if defined (CY_DEVICE_TVIIC2D6M) || defined (CY_DEVICE_TVIIC2D4M)
-#else
+#if defined (CY_DEVICE_TVIIBH8M)
+
         SCB_DisableDCache();
 #endif
 
@@ -181,7 +181,7 @@ int main(void)
                 active_descr = DMA_DESCR0;
             }
 
-            SCB_CleanDCache_by_Addr((uint32_t*)&TxDma_Descriptor_0, (int32_t)sizeof(TxDma_Descriptor_0));
+
 
             Cy_DMA_Channel_SetDescriptor(TxDma_HW, TxDma_CHANNEL, &TxDma_Descriptor_0);
             Cy_DMA_Channel_Enable(TxDma_HW, TxDma_CHANNEL);
